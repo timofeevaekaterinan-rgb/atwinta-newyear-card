@@ -44,14 +44,26 @@
           <div class="result__actions">
             <button class="greeting__button result__again" type="button" id="another-greeting">Ещё поздравление</button>
             <button class="result__link" type="button" id="go-home">На&nbsp;главную</button>
-            <button class="result__link" type="button" id="share-greeting">Поделиться</button>
+            <button class="result__link" type="button" id="share-greeting" aria-haspopup="dialog">Поделиться</button>
           </div>
-          <p class="result__status" id="share-status" role="status" hidden></p>
         </div>
       </section>
 
       <footer class="greeting__footer">С&nbsp;теплом, команда Атвинты</footer>
     </div>
   </main>
+  <dialog class="share-dialog" id="share-dialog" aria-labelledby="share-title">
+    <div class="share-dialog__content">
+      <button class="share-dialog__close" type="button" id="close-share" aria-label="Закрыть">×</button>
+      <h2 id="share-title">Поделиться поздравлением</h2>
+      <div class="share-dialog__options">
+        <a class="share-dialog__option" id="telegram-share" href="https://t.me/" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <a class="share-dialog__option" id="max-share" href="https://max.ru/" target="_blank" rel="noopener noreferrer">MAX</a>
+      </div>
+      <label class="share-dialog__label" for="share-url">Ссылка на&nbsp;поздравление</label>
+      <input class="share-dialog__url" id="share-url" type="text" aria-label="Ссылка на поздравление – нажмите, чтобы скопировать" readonly>
+      <p class="share-dialog__status" id="share-status" role="status" hidden></p>
+    </div>
+  </dialog>
 </body>
 </html>

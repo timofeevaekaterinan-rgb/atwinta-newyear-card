@@ -9,7 +9,12 @@ const resultWish = document.querySelector('#result-wish');
 const anotherButton = document.querySelector('#another-greeting');
 const homeButton = document.querySelector('#go-home');
 const shareButton = document.querySelector('#share-greeting');
+const shareDialog = document.querySelector('#share-dialog');
+const closeShareButton = document.querySelector('#close-share');
+const telegramShare = document.querySelector('#telegram-share');
+const maxShare = document.querySelector('#max-share');
 const shareStatus = document.querySelector('#share-status');
+const shareUrlInput = document.querySelector('#share-url');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const heroes = [
@@ -180,7 +185,7 @@ function showHero(hero, updateUrl = true) {
   resultImage.alt = hero.name;
   resultName.textContent = hero.name;
   resultWish.textContent = keepShortWords(hero.wish);
-  shareStatus.hidden = true;
+  if (shareDialog.open) shareDialog.close();
   result.hidden = false;
   greeting.classList.add('is-result');
   resize();
@@ -231,25 +236,44 @@ window.addEventListener('popstate', restoreFromUrl);
 button.addEventListener('click', () => showHero(pickHero()));
 anotherButton.addEventListener('click', () => showHero(pickHero()));
 homeButton.addEventListener('click', () => showHome());
-shareButton.addEventListener('click', async () => {
+shareButton.addEventListener('click', () => {
   if (!currentHero) return;
   const url = new URL(window.location.href);
   url.searchParams.set('hero', currentHero.id);
+  const message = `${currentHero.name} поздравляет с Новым годом!`;
+  shareUrlInput.value = url.href;
+  shareStatus.hidden = true;
+  telegramShare.href = `https://t.me/share/url?url=${encodeURIComponent(url.href)}&text=${encodeURIComponent(message)}`;
+  maxShare.href = `https://max.ru/:share?text=${encodeURIComponent(`${message} ${url.href}`)}`;
+  shareDialog.showModal();
+  telegramShare.focus();
+});
+
+shareUrlInput.addEventListener('focus', () => shareUrlInput.select());
+async function copyShareLink() {
+  shareUrlInput.select();
   try {
-    if (navigator.share) {
-      await navigator.share({ title: `${currentHero.name} поздравляет с Новым годом`, url: url.href });
-    } else {
-      await navigator.clipboard.writeText(url.href);
-      shareStatus.textContent = 'Ссылка на поздравление скопирована';
-      shareStatus.hidden = false;
-    }
+    await navigator.clipboard.writeText(shareUrlInput.value);
+    shareStatus.textContent = 'Ссылка скопирована';
   } catch (error) {
-    if (error.name !== 'AbortError') {
-      shareStatus.textContent = 'Не удалось поделиться. Скопируйте адрес страницы из браузера.';
-      shareStatus.hidden = false;
-    }
+    shareStatus.textContent = 'Скопируйте выделенную ссылку';
+  }
+  shareStatus.hidden = false;
+}
+
+shareUrlInput.addEventListener('click', copyShareLink);
+shareUrlInput.addEventListener('keydown', event => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    copyShareLink();
   }
 });
+
+closeShareButton.addEventListener('click', () => shareDialog.close());
+shareDialog.addEventListener('click', event => {
+  if (event.target === shareDialog) shareDialog.close();
+});
+shareDialog.addEventListener('close', () => shareButton.focus({ preventScroll: true }));
 
 resize();
 updateMotion();
