@@ -75,6 +75,37 @@ button { font: inherit; }
   height: auto;
 }
 
+.music-toggle {
+  position: absolute;
+  top: clamp(26px, 4.5vh, 52px);
+  right: clamp(16px, 4vw, 64px);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 11px;
+  border: 1px solid rgb(241 38 116 / 32%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 90%);
+  box-shadow: 0 5px 18px rgb(124 25 72 / 10%);
+  color: #a23c70;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.music-toggle svg { display: block; width: 25px; height: 25px; }
+.music-toggle:hover { transform: translateY(-2px); background: #fff; color: var(--pink-dark); }
+.music-toggle.is-playing { background: #fff0f7; color: var(--pink-dark); }
+.music-toggle__off {
+  position: absolute;
+  width: 31px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: rotate(-43deg);
+  box-shadow: 0 -3px #fff, 0 3px #fff;
+}
+.music-toggle.is-playing .music-toggle__off { display: none; }
+
 .greeting__intro {
   display: flex;
   flex-direction: column;
@@ -194,6 +225,18 @@ button { font: inherit; }
   color: #4c4652;
   font-size: clamp(14px, 1.1vw, 17px);
 }
+.greeting__music-credit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 8px;
+  color: #77536a;
+  font-size: 12px;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+.greeting__music-credit:hover { color: var(--pink-dark); text-decoration-color: currentColor; }
 
 [hidden] { display: none !important; }
 
@@ -341,6 +384,7 @@ button { font: inherit; }
 
   .greeting__header { padding-top: clamp(30px, 4.5vh, 48px); }
   .greeting__logo { width: clamp(130px, 34vw, 160px); }
+  .music-toggle { top: clamp(25px, 4vh, 44px); right: 16px; width: 44px; height: 44px; }
   .greeting__intro { width: min(100% - 34px, 470px); margin-top: clamp(40px, 8.5vh, 82px); }
   .greeting__title { font-size: clamp(40px, 11.5vw, 72px); letter-spacing: -.03em; }
   .greeting__description { margin-top: clamp(28px, 6vh, 52px); font-size: clamp(16px, 4.3vw, 21px); line-height: 1.48; }
@@ -384,6 +428,7 @@ button { font: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .greeting__button { transition: none; }
+  .music-toggle { transition: none; }
   .greeting::before { transition: none; }
   .greeting.is-snowy .greeting__mound {
     animation: none;
