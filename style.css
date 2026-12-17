@@ -64,21 +64,26 @@ button { font: inherit; }
 }
 
 .greeting__header {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(8px, 2vw, 16px);
+  width: 100%;
+  padding-inline: clamp(12px, 4vw, 64px);
   padding-top: clamp(30px, 5vh, 58px);
 }
 
 .greeting__logo {
   display: block;
+  grid-column: 2;
   width: clamp(130px, 11vw, 164px);
   height: auto;
 }
 
 .music-toggle {
-  position: absolute;
-  top: clamp(26px, 4.5vh, 52px);
-  right: clamp(16px, 4vw, 64px);
+  grid-column: 3;
+  justify-self: end;
+  position: relative;
   display: grid;
   place-items: center;
   width: 48px;
@@ -383,8 +388,8 @@ button { font: inherit; }
   }
 
   .greeting__header { padding-top: clamp(30px, 4.5vh, 48px); }
-  .greeting__logo { width: clamp(130px, 34vw, 160px); }
-  .music-toggle { top: clamp(25px, 4vh, 44px); right: 16px; width: 44px; height: 44px; }
+  .greeting__logo { width: clamp(100px, 34vw, 160px); }
+  .music-toggle { width: 44px; height: 44px; }
   .greeting__intro { width: min(100% - 34px, 470px); margin-top: clamp(40px, 8.5vh, 82px); }
   .greeting__title { font-size: clamp(40px, 11.5vw, 72px); letter-spacing: -.03em; }
   .greeting__description { margin-top: clamp(28px, 6vh, 52px); font-size: clamp(16px, 4.3vw, 21px); line-height: 1.48; }
