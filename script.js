@@ -57,6 +57,7 @@ function keepShortWords(text) {
 let currentHero = null;
 let flakes = [];
 let stars = [];
+let settlingSnow = [];
 let fallingSnow = [];
 let snowTimers = [];
 let frame = 0;
@@ -97,8 +98,29 @@ function resize() {
   context.setTransform(dpr, 0, 0, dpr, 0, 0);
   flakes = Array.from({ length: Math.min(80, Math.max(26, Math.round(width / 21))) }, () => makeFlake());
   stars = Array.from({ length: Math.min(44, Math.max(16, Math.round(width / 42))) }, () => makeStar());
+  settlingSnow = [];
   fallingSnow = [];
   if (reducedMotion.matches) context.clearRect(0, 0, width, height);
+}
+
+function pourSnowOnTitle() {
+  const scene = greeting.getBoundingClientRect();
+  for (const [index, line] of [...titleLines].entries()) {
+    const rect = line.getBoundingClientRect();
+    const snowWidth = rect.width * (index === 0 ? .78 : .98);
+    const left = rect.left - scene.left + (rect.width - snowWidth) / 2;
+    for (let i = 0; i < 60; i++) {
+      const x = left + Math.random() * snowWidth;
+      const y = -12 - Math.random() * 110;
+      const landingY = rect.top - scene.top + rect.height * .18 + Math.sin(x * .06) * 5;
+      settlingSnow.push({
+        x, y, landingY,
+        speed: (landingY - y) / (1.15 + Math.random() * 1.4),
+        size: 1.1 + Math.random() * 2.4,
+        sway: Math.random() * Math.PI * 2
+      });
+    }
+  }
 }
 
 function shedTitleSnow() {
@@ -123,6 +145,7 @@ function shedTitleSnow() {
 function stopTitleSnow() {
   snowTimers.forEach(clearTimeout);
   snowTimers = [];
+  settlingSnow = [];
   fallingSnow = [];
   greeting.classList.remove('is-snowy', 'is-shedding');
 }
@@ -134,7 +157,10 @@ function startTitleSnow() {
     greeting.classList.add('is-snowy');
     return;
   }
-  snowTimers.push(setTimeout(() => greeting.classList.add('is-snowy'), 120));
+  snowTimers.push(setTimeout(() => {
+    greeting.classList.add('is-snowy');
+    pourSnowOnTitle();
+  }, 120));
   snowTimers.push(setTimeout(() => {
     greeting.classList.add('is-shedding');
     shedTitleSnow();
@@ -211,6 +237,18 @@ function draw(time) {
       context.stroke();
     }
   }
+  settlingSnow = settlingSnow.filter(particle => {
+    particle.y += particle.speed * delta;
+    particle.sway += delta;
+    if (particle.y >= particle.landingY) return false;
+    context.beginPath();
+    context.arc(particle.x + Math.sin(particle.sway) * 2, particle.y, particle.size, 0, Math.PI * 2);
+    context.fillStyle = 'rgba(255, 255, 255, .9)';
+    context.shadowColor = '#a4b7df';
+    context.shadowBlur = 4;
+    context.fill();
+    return true;
+  });
   fallingSnow = fallingSnow.filter(particle => {
     particle.vy += 290 * delta;
     particle.x += particle.vx * delta;
