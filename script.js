@@ -13,6 +13,7 @@ const homeButton = document.querySelector('#go-home');
 const shareButton = document.querySelector('#share-greeting');
 const shareDialog = document.querySelector('#share-dialog');
 const closeShareButton = document.querySelector('#close-share');
+const copyShareButton = document.querySelector('#copy-share');
 const telegramShare = document.querySelector('#telegram-share');
 const maxShare = document.querySelector('#max-share');
 const shareStatus = document.querySelector('#share-status');
@@ -393,32 +394,40 @@ shareButton.addEventListener('click', () => {
   url.searchParams.set('hero', currentHero.id);
   const message = `${currentHero.name} поздравляет с Новым годом!`;
   shareUrlInput.value = url.href;
+  shareUrlInput.hidden = true;
   shareStatus.hidden = true;
   telegramShare.href = `https://t.me/share/url?url=${encodeURIComponent(url.href)}&text=${encodeURIComponent(message)}`;
   maxShare.href = `https://max.ru/:share?text=${encodeURIComponent(`${message} ${url.href}`)}`;
   shareDialog.showModal();
-  telegramShare.focus();
+  copyShareButton.focus();
 });
 
-shareUrlInput.addEventListener('focus', () => shareUrlInput.select());
 async function copyShareLink() {
-  shareUrlInput.select();
+  let copied = false;
   try {
     await navigator.clipboard.writeText(shareUrlInput.value);
-    shareStatus.textContent = 'Ссылка скопирована';
+    copied = true;
   } catch (error) {
+    shareUrlInput.hidden = false;
+    shareUrlInput.focus();
+    shareUrlInput.select();
+    try {
+      copied = document.execCommand('copy');
+    } catch (copyError) {
+      copied = false;
+    }
+  }
+  if (copied) {
+    shareStatus.textContent = 'Ссылка скопирована';
+    shareUrlInput.hidden = true;
+    copyShareButton.focus();
+  } else {
     shareStatus.textContent = 'Скопируйте выделенную ссылку';
   }
   shareStatus.hidden = false;
 }
 
-shareUrlInput.addEventListener('click', copyShareLink);
-shareUrlInput.addEventListener('keydown', event => {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault();
-    copyShareLink();
-  }
-});
+copyShareButton.addEventListener('click', copyShareLink);
 
 closeShareButton.addEventListener('click', () => shareDialog.close());
 shareDialog.addEventListener('click', event => {

@@ -20,12 +20,14 @@
       <header class="greeting__header">
         <img class="greeting__logo" src="assets/logo.svg" width="164" height="40" alt="Атвинта">
         <button class="music-toggle" type="button" id="music-toggle" aria-label="Включить музыку" aria-pressed="false" title="Включить музыку">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 18V5l11-2v13"/>
-            <circle cx="6" cy="18" r="3"/>
-            <circle cx="17" cy="16" r="3"/>
-          </svg>
-          <span class="music-toggle__off" aria-hidden="true"></span>
+          <span class="music-toggle__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l11-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="17" cy="16" r="3"/>
+            </svg>
+            <span class="music-toggle__off"></span>
+          </span>
         </button>
       </header>
 
@@ -69,12 +71,12 @@
       <button class="share-dialog__close" type="button" id="close-share" aria-label="Закрыть">×</button>
       <h2 id="share-title">Поделиться поздравлением</h2>
       <div class="share-dialog__options">
+        <button class="share-dialog__option" type="button" id="copy-share">Скопировать ссылку</button>
+        <p class="share-dialog__status" id="share-status" role="status" hidden></p>
+        <input class="share-dialog__url" id="share-url" type="text" aria-label="Ссылка на поздравление" readonly hidden>
         <a class="share-dialog__option" id="telegram-share" href="https://t.me/" target="_blank" rel="noopener noreferrer">Telegram</a>
         <a class="share-dialog__option" id="max-share" href="https://max.ru/" target="_blank" rel="noopener noreferrer">MAX</a>
       </div>
-      <label class="share-dialog__label" for="share-url">Ссылка на&nbsp;поздравление</label>
-      <input class="share-dialog__url" id="share-url" type="text" aria-label="Ссылка на поздравление – нажмите, чтобы скопировать" readonly>
-      <p class="share-dialog__status" id="share-status" role="status" hidden></p>
     </div>
   </dialog>
 </body>

@@ -91,15 +91,17 @@ button { font: inherit; }
   padding: 11px;
   border: 1px solid rgb(241 38 116 / 32%);
   border-radius: 50%;
-  background: rgb(255 255 255 / 90%);
-  box-shadow: 0 5px 18px rgb(124 25 72 / 10%);
+  background: #ffe4ef;
+  box-shadow: 0 5px 18px rgb(199 30 101 / 17%);
   color: #a23c70;
   cursor: pointer;
   transition: background .2s ease, color .2s ease, transform .2s ease;
 }
+.music-toggle__icon { position: relative; display: grid; place-items: center; }
 .music-toggle svg { display: block; width: 25px; height: 25px; }
 .music-toggle:hover { transform: translateY(-2px); background: #fff; color: var(--pink-dark); }
-.music-toggle.is-playing { background: #fff0f7; color: var(--pink-dark); }
+.music-toggle.is-playing { background: #fff; color: var(--pink-dark); }
+.music-toggle:not(.is-playing) .music-toggle__icon { animation: note-nudge 4.5s ease-in-out infinite; }
 .music-toggle__off {
   position: absolute;
   width: 31px;
@@ -110,6 +112,12 @@ button { font: inherit; }
   box-shadow: 0 -3px #fff, 0 3px #fff;
 }
 .music-toggle.is-playing .music-toggle__off { display: none; }
+@keyframes note-nudge {
+  0%, 78%, 100% { transform: rotate(0); }
+  83% { transform: rotate(-9deg); }
+  88% { transform: rotate(7deg); }
+  93% { transform: rotate(-3deg); }
+}
 
 .greeting__intro {
   display: flex;
@@ -351,18 +359,15 @@ button { font: inherit; }
   transition: background .2s ease, border-color .2s ease;
 }
 .share-dialog__option:hover { background: #fff0f7; border-color: #e993bb; }
-.share-dialog__label { display: block; margin-top: 21px; color: #693e57; font-size: 14px; }
 .share-dialog__url {
   width: 100%;
-  margin-top: 8px;
   padding: 12px;
   border: 1px solid #e993bb;
   border-radius: 10px;
   color: var(--ink);
   font: inherit;
-  cursor: copy;
 }
-.share-dialog__status { margin: 11px 0 0; color: #6b3857; font-size: 14px; }
+.share-dialog__status { margin: -3px 0 4px; color: #6b3857; font-size: 14px; }
 
 @keyframes result-arrive {
   from { opacity: 0; transform: translateY(16px) scale(.98); }
@@ -434,6 +439,7 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .greeting__button { transition: none; }
   .music-toggle { transition: none; }
+  .music-toggle:not(.is-playing) .music-toggle__icon { animation: none; }
   .greeting::before { transition: none; }
   .greeting.is-snowy .greeting__mound {
     animation: none;
