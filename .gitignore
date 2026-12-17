@@ -1,0 +1,10 @@
+# Публикуем только файлы сайта. Клиентские макеты и внутренние документы локальны.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/style.css
+!/script.js
+!/robots.txt
+!/assets/
+!/README.md

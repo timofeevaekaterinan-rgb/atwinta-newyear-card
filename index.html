@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fdf2fa">
+  <meta name="description" content="Новогоднее поздравление от Атвинты">
+  <meta name="robots" content="noindex, nofollow">
+  <title>С Новым 2027 годом! – Атвинта</title>
+  <link rel="preload" as="image" href="assets/winter-desktop.webp" media="(min-width: 700px)">
+  <link rel="preload" as="image" href="assets/winter-mobile.webp" media="(max-width: 699px)">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="greeting">
+    <canvas class="snow" aria-hidden="true"></canvas>
+    <div class="greeting__content">
+      <header class="greeting__header">
+        <img class="greeting__logo" src="assets/logo.svg" width="164" height="40" alt="Атвинта">
+      </header>
+
+      <div class="greeting__intro">
+        <h1 class="greeting__title">
+          <span>С&nbsp;Новым</span>
+          <span class="greeting__year">2027 годом!</span>
+        </h1>
+        <p class="greeting__description">Атвинта хочет поздравить вас с&nbsp;Новым годом!<br>Мы&nbsp;приготовили маленький сюрприз – особенное пожелание от&nbsp;одного из&nbsp;наших сказочных героев</p>
+        <button class="greeting__button" type="button" id="open-greeting">
+          <span aria-hidden="true">🎁</span>
+          Получить поздравление
+        </button>
+      </div>
+
+      <section class="result" id="result" aria-labelledby="result-name" hidden>
+        <div class="result__art">
+          <img id="result-image" src="assets/robot.webp" alt="" width="350" height="370">
+        </div>
+        <div class="result__message" aria-live="polite">
+          <p class="result__label">Вас поздравляет</p>
+          <h2 class="result__name" id="result-name"></h2>
+          <p class="result__wish" id="result-wish"></p>
+          <p class="result__closing">С&nbsp;Новым годом!<span aria-hidden="true">✨</span></p>
+          <div class="result__actions">
+            <button class="greeting__button result__again" type="button" id="another-greeting">Ещё поздравление</button>
+            <button class="result__link" type="button" id="go-home">На&nbsp;главную</button>
+            <button class="result__link" type="button" id="share-greeting">Поделиться</button>
+          </div>
+          <p class="result__status" id="share-status" role="status" hidden></p>
+        </div>
+      </section>
+
+      <footer class="greeting__footer">С&nbsp;теплом, команда Атвинты</footer>
+    </div>
+  </main>
+</body>
+</html>

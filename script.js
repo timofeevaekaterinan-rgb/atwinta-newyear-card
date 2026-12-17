@@ -1,0 +1,256 @@
+const canvas = document.querySelector('.snow');
+const context = canvas.getContext('2d');
+const greeting = document.querySelector('.greeting');
+const button = document.querySelector('#open-greeting');
+const result = document.querySelector('#result');
+const resultImage = document.querySelector('#result-image');
+const resultName = document.querySelector('#result-name');
+const resultWish = document.querySelector('#result-wish');
+const anotherButton = document.querySelector('#another-greeting');
+const homeButton = document.querySelector('#go-home');
+const shareButton = document.querySelector('#share-greeting');
+const shareStatus = document.querySelector('#share-status');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+const heroes = [
+  {
+    id: 'robot',
+    name: 'Робот Твинтик',
+    wish: 'Я заглянул в 2027 год – в нём полно классных идей, смелых решений и маленьких чудес! Пусть всё важное получается, а батарейка вдохновения всегда будет заряжена.'
+  },
+  {
+    id: 'snowman',
+    name: 'Снеговик Пломбир',
+    wish: 'Пусть в новом году тают только заботы, а тепло любимых людей остаётся с вами даже в самый морозный день. Желаю уютных вечеров, душевных разговоров и много поводов улыбаться!'
+  },
+  {
+    id: 'deer',
+    name: 'Олёнок Искрик',
+    wish: 'У меня для вас особенный маршрут на 2027 год: к новым мечтам, неожиданным открытиям и большим победам! Пусть каждый поворот ведёт к чему-то доброму, а дорога будет счастливой.'
+  },
+  {
+    id: 'cookie',
+    name: 'Пряник Крош',
+    wish: 'Пусть жизнь будет сладкой, идеи – свежими, а планы сбываются так же быстро, как исчезают новогодние пряники! Добавьте побольше смеха, щепотку волшебства и целую горсть радости.'
+  },
+  {
+    id: 'star',
+    name: 'Звёздочка Люми',
+    wish: 'Пусть каждая маленькая мечта в 2027 году находит свой путь к звёздам. Сияйте по-своему, замечайте чудеса вокруг и верьте: самое светлое ещё впереди!'
+  }
+];
+
+// Не оставляем короткие слова и предлоги на краю строки в динамических пожеланиях.
+function keepShortWords(text) {
+  return text.replace(
+    /(^|[\s(«])((?:[а-яё]{1,2})|(?:без|для|при|под|над|про|что|как))\s+(?=[а-яё0-9])/giu,
+    (_, before, word) => `${before}${word}\u00a0`
+  );
+}
+
+let currentHero = null;
+let flakes = [];
+let stars = [];
+let frame = 0;
+let width = 0;
+let height = 0;
+let lastTime = 0;
+
+function makeFlake(fromTop = false) {
+  return {
+    x: Math.random() * width,
+    y: fromTop ? -20 - Math.random() * height : Math.random() * height,
+    size: 1.4 + Math.random() * 3.2,
+    speed: 15 + Math.random() * 32,
+    sway: Math.random() * Math.PI * 2,
+    alpha: .32 + Math.random() * .46
+  };
+}
+
+function makeStar(fromTop = false) {
+  return {
+    x: Math.random() * width,
+    y: fromTop ? -12 - Math.random() * 50 : Math.random() * height,
+    size: 3 + Math.random() * 4.5,
+    speed: 18 + Math.random() * 25,
+    sway: Math.random() * Math.PI * 2,
+    rotation: Math.random() * Math.PI / 3,
+    alpha: .45 + Math.random() * .4
+  };
+}
+
+function resize() {
+  const bounds = greeting.getBoundingClientRect();
+  width = bounds.width;
+  height = bounds.height;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  context.setTransform(dpr, 0, 0, dpr, 0, 0);
+  flakes = Array.from({ length: Math.min(80, Math.max(26, Math.round(width / 21))) }, () => makeFlake());
+  stars = Array.from({ length: Math.min(44, Math.max(16, Math.round(width / 42))) }, () => makeStar());
+  if (reducedMotion.matches) context.clearRect(0, 0, width, height);
+}
+
+function drawStar(star) {
+  const radius = star.size;
+  context.save();
+  context.translate(star.x, star.y);
+  context.rotate(star.rotation);
+  context.beginPath();
+  context.moveTo(0, -radius);
+  context.quadraticCurveTo(radius * .22, -radius * .22, radius, 0);
+  context.quadraticCurveTo(radius * .22, radius * .22, 0, radius);
+  context.quadraticCurveTo(-radius * .22, radius * .22, -radius, 0);
+  context.quadraticCurveTo(-radius * .22, -radius * .22, 0, -radius);
+  context.closePath();
+  context.fillStyle = `rgba(246, 188, 78, ${star.alpha})`;
+  context.shadowColor = '#ffe5a7';
+  context.shadowBlur = 5;
+  context.fill();
+  context.restore();
+}
+
+function draw(time) {
+  if (reducedMotion.matches || document.hidden) {
+    frame = 0;
+    return;
+  }
+
+  const delta = Math.min((time - (lastTime || time)) / 1000, .05);
+  lastTime = time;
+  context.clearRect(0, 0, width, height);
+
+  if (greeting.classList.contains('is-result')) {
+    for (const star of stars) {
+      star.y += star.speed * delta;
+      star.sway += delta * .65;
+      star.x += Math.sin(star.sway) * 7 * delta;
+      star.rotation += delta * .08;
+      if (star.y > height + 12) Object.assign(star, makeStar(true));
+      drawStar(star);
+    }
+    frame = requestAnimationFrame(draw);
+    return;
+  }
+
+  for (const flake of flakes) {
+    flake.y += flake.speed * delta;
+    flake.sway += delta * .7;
+    flake.x += Math.sin(flake.sway) * 9 * delta;
+    if (flake.y > height + 10) Object.assign(flake, makeFlake(true));
+
+    context.beginPath();
+    context.arc(flake.x, flake.y, flake.size * .58, 0, Math.PI * 2);
+    context.fillStyle = `rgba(125, 117, 184, ${flake.alpha * .68})`;
+    context.shadowColor = '#fff';
+    context.shadowBlur = 7;
+    context.fill();
+    if (flake.size > 3.2) {
+      context.beginPath();
+      for (let arm = 0; arm < 3; arm++) {
+        const angle = arm * Math.PI / 3;
+        const dx = Math.cos(angle) * flake.size * 1.65;
+        const dy = Math.sin(angle) * flake.size * 1.65;
+        context.moveTo(flake.x - dx, flake.y - dy);
+        context.lineTo(flake.x + dx, flake.y + dy);
+      }
+      context.strokeStyle = `rgba(125, 117, 184, ${flake.alpha * .68})`;
+      context.lineWidth = 1;
+      context.stroke();
+    }
+  }
+  context.shadowBlur = 0;
+  frame = requestAnimationFrame(draw);
+}
+
+function updateMotion() {
+  cancelAnimationFrame(frame);
+  lastTime = 0;
+  if (reducedMotion.matches) {
+    context.clearRect(0, 0, width, height);
+  } else if (!document.hidden) {
+    frame = requestAnimationFrame(draw);
+  }
+}
+
+function showHero(hero, updateUrl = true) {
+  currentHero = hero;
+  resultImage.src = `assets/${hero.id}.webp`;
+  resultImage.alt = hero.name;
+  resultName.textContent = hero.name;
+  resultWish.textContent = keepShortWords(hero.wish);
+  shareStatus.hidden = true;
+  result.hidden = false;
+  greeting.classList.add('is-result');
+  resize();
+  result.style.animation = 'none';
+  void result.offsetWidth;
+  result.style.animation = '';
+  updateMotion();
+  if (updateUrl) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('hero', hero.id);
+    history.pushState({ hero: hero.id }, '', url);
+  }
+  resultName.setAttribute('tabindex', '-1');
+  resultName.focus({ preventScroll: true });
+}
+
+function showHome(updateUrl = true) {
+  currentHero = null;
+  greeting.classList.remove('is-result');
+  result.hidden = true;
+  resize();
+  updateMotion();
+  if (updateUrl) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('hero');
+    history.pushState({}, '', url);
+  }
+  button.focus({ preventScroll: true });
+}
+
+function pickHero() {
+  const choices = heroes.filter(hero => hero !== currentHero);
+  return choices[Math.floor(Math.random() * choices.length)];
+}
+
+function restoreFromUrl() {
+  const id = new URLSearchParams(location.search).get('hero');
+  const hero = heroes.find(item => item.id === id);
+  if (hero) showHero(hero, false);
+  else if (currentHero) showHome(false);
+}
+
+window.addEventListener('resize', resize);
+document.addEventListener('visibilitychange', updateMotion);
+reducedMotion.addEventListener('change', updateMotion);
+window.addEventListener('popstate', restoreFromUrl);
+
+button.addEventListener('click', () => showHero(pickHero()));
+anotherButton.addEventListener('click', () => showHero(pickHero()));
+homeButton.addEventListener('click', () => showHome());
+shareButton.addEventListener('click', async () => {
+  if (!currentHero) return;
+  const url = new URL(window.location.href);
+  url.searchParams.set('hero', currentHero.id);
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: `${currentHero.name} поздравляет с Новым годом`, url: url.href });
+    } else {
+      await navigator.clipboard.writeText(url.href);
+      shareStatus.textContent = 'Ссылка на поздравление скопирована';
+      shareStatus.hidden = false;
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') {
+      shareStatus.textContent = 'Не удалось поделиться. Скопируйте адрес страницы из браузера.';
+      shareStatus.hidden = false;
+    }
+  }
+});
+
+resize();
+updateMotion();
+restoreFromUrl();
