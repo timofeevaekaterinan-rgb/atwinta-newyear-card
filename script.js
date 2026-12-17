@@ -6,6 +6,7 @@ const result = document.querySelector('#result');
 const resultImage = document.querySelector('#result-image');
 const resultName = document.querySelector('#result-name');
 const resultWish = document.querySelector('#result-wish');
+const title = document.querySelector('.greeting__title');
 const titleLines = document.querySelectorAll('.greeting__line');
 const anotherButton = document.querySelector('#another-greeting');
 const homeButton = document.querySelector('#go-home');
@@ -100,7 +101,48 @@ function resize() {
   stars = Array.from({ length: Math.min(44, Math.max(16, Math.round(width / 42))) }, () => makeStar());
   settlingSnow = [];
   fallingSnow = [];
+  buildSnowMounds();
   if (reducedMotion.matches) context.clearRect(0, 0, width, height);
+}
+
+function buildSnowMounds() {
+  title.querySelector('.greeting__snow-layer')?.remove();
+  const titleRect = title.getBoundingClientRect();
+  if (!titleRect.width) return;
+  const layer = document.createElement('span');
+  layer.className = 'greeting__snow-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  const fragment = document.createDocumentFragment();
+  let index = 0;
+
+  for (const [lineIndex, line] of [...titleLines].entries()) {
+    const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      for (let i = 0; i < node.length; i++) {
+        if (!/[\p{L}\p{N}]/u.test(node.textContent[i])) continue;
+        const range = document.createRange();
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        const rect = range.getBoundingClientRect();
+        if (!rect.width) continue;
+
+        const mound = document.createElement('span');
+        mound.className = 'greeting__mound';
+        const moundWidth = rect.width * (.43 + .2 * (Math.sin(index * 2.3) + 1) / 2);
+        const moundHeight = Math.min(15, Math.max(5, rect.height * (.1 + .045 * Math.sin(index * 1.7))));
+        mound.style.left = `${rect.left - titleRect.left + (rect.width - moundWidth) / 2}px`;
+        mound.style.top = `${rect.top - titleRect.top + rect.height * (.31 + .055 * Math.sin(index * 1.37)) - moundHeight * .4}px`;
+        mound.style.width = `${moundWidth}px`;
+        mound.style.height = `${moundHeight}px`;
+        mound.style.setProperty('--snow-tilt', `${Math.sin(index * 1.3) * 7}deg`);
+        mound.style.setProperty('--snow-delay', `${.12 + lineIndex * .2 + (Math.sin(index * .9) + 1) * .28}s`);
+        fragment.append(mound);
+        index++;
+      }
+    }
+  }
+  layer.append(fragment);
+  title.append(layer);
 }
 
 function pourSnowOnTitle() {
@@ -112,7 +154,7 @@ function pourSnowOnTitle() {
     for (let i = 0; i < 60; i++) {
       const x = left + Math.random() * snowWidth;
       const y = -12 - Math.random() * 110;
-      const landingY = rect.top - scene.top + rect.height * .18 + Math.sin(x * .06) * 5;
+      const landingY = rect.top - scene.top + rect.height * .31 + Math.sin(x * .06) * 5;
       settlingSnow.push({
         x, y, landingY,
         speed: (landingY - y) / (1.15 + Math.random() * 1.4),
@@ -132,7 +174,7 @@ function shedTitleSnow() {
     for (let i = 0; i < 65; i++) {
       fallingSnow.push({
         x: left + Math.random() * snowWidth,
-        y: rect.top - scene.top + rect.height * (.13 + Math.random() * .15),
+        y: rect.top - scene.top + rect.height * (.26 + Math.random() * .13),
         vx: (Math.random() - .5) * 55,
         vy: 15 + Math.random() * 65,
         size: 1.5 + Math.random() * 3.2,

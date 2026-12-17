@@ -84,6 +84,7 @@ button { font: inherit; }
 }
 
 .greeting__title {
+  position: relative;
   margin: 0;
   font-size: clamp(54px, 7.1vw, 100px);
   font-weight: 800;
@@ -92,30 +93,46 @@ button { font: inherit; }
   text-wrap: balance;
 }
 
-.greeting__title > span { display: block; position: relative; }
+.greeting__title > .greeting__line { display: block; position: relative; }
 .greeting__year { color: var(--pink); white-space: nowrap; }
 .greeting__digits { display: inline-block; }
-.greeting__line::after {
-  content: attr(data-snow);
+.greeting__snow-layer {
   position: absolute;
   inset: 0;
-  color: #fff;
-  clip-path: polygon(0 0, 100% 0, 100% -8%, 90% -8%, 80% -8%, 70% -8%, 60% -8%, 50% -8%, 40% -8%, 30% -8%, 20% -8%, 10% -8%, 0 -8%);
-  text-shadow: 0 -2px 3px #b5c3e6, 0 2px 2px #cbd6ef;
   pointer-events: none;
 }
-.greeting.is-snowy .greeting__line::after { animation: settle-snow 2.8s linear both; }
-.greeting.is-shedding .greeting__line::after { animation: release-snow .4s ease-in both; }
+.greeting__mound {
+  position: absolute;
+  display: block;
+  border-radius: 55% 75% 42% 60%;
+  background: #fff;
+  box-shadow: 0 -2px 3px #d5e0f5, 0 2px 2px #a9badc;
+  transform: translateY(-16px) scaleY(0);
+  transform-origin: center bottom;
+}
+.greeting__mound::before,
+.greeting__mound::after {
+  content: "";
+  position: absolute;
+  background: #fff;
+  border-radius: 65% 45% 45% 50%;
+}
+.greeting__mound::before { left: 8%; top: -30%; width: 52%; height: 95%; }
+.greeting__mound::after { right: 7%; top: -12%; width: 36%; height: 70%; }
+.greeting.is-snowy .greeting__mound {
+  animation: settle-mound 1.1s cubic-bezier(.16, 1, .3, 1) both;
+  animation-delay: var(--snow-delay);
+}
+.greeting.is-shedding .greeting__mound { animation: release-mound .38s ease-in both; }
 .greeting.is-shedding .greeting__digits { animation: shake-snow .6s ease-in-out; }
 
-@keyframes settle-snow {
-  0% { clip-path: polygon(0 0, 100% 0, 100% -8%, 90% -8%, 80% -8%, 70% -8%, 60% -8%, 50% -8%, 40% -8%, 30% -8%, 20% -8%, 10% -8%, 0 -8%); }
-  50% { clip-path: polygon(0 0, 100% 0, 100% 10%, 90% 19%, 80% 9%, 70% 18%, 60% 8%, 50% 18%, 40% 10%, 30% 19%, 20% 9%, 10% 18%, 0 10%); }
-  100% { clip-path: polygon(0 0, 100% 0, 100% 20%, 90% 36%, 80% 19%, 70% 37%, 60% 18%, 50% 36%, 40% 20%, 30% 38%, 20% 19%, 10% 35%, 0 20%); }
+@keyframes settle-mound {
+  from { transform: translateY(-16px) scaleY(0); }
+  to { transform: translateY(0) scaleY(1) rotate(var(--snow-tilt)); }
 }
-@keyframes release-snow {
-  from { clip-path: polygon(0 0, 100% 0, 100% 20%, 90% 36%, 80% 19%, 70% 37%, 60% 18%, 50% 36%, 40% 20%, 30% 38%, 20% 19%, 10% 35%, 0 20%); }
-  to { clip-path: polygon(0 0, 100% 0, 100% -8%, 90% -8%, 80% -8%, 70% -8%, 60% -8%, 50% -8%, 40% -8%, 30% -8%, 20% -8%, 10% -8%, 0 -8%); }
+@keyframes release-mound {
+  from { transform: translateY(0) scaleY(1) rotate(var(--snow-tilt)); }
+  to { transform: translateY(10px) scaleY(0); }
 }
 
 @keyframes shake-snow {
@@ -362,9 +379,9 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .greeting__button { transition: none; }
   .greeting::before { transition: none; }
-  .greeting.is-snowy .greeting__line::after {
+  .greeting.is-snowy .greeting__mound {
     animation: none;
-    clip-path: polygon(0 0, 100% 0, 100% 20%, 90% 36%, 80% 19%, 70% 37%, 60% 18%, 50% 36%, 40% 20%, 30% 38%, 20% 19%, 10% 35%, 0 20%);
+    transform: none;
   }
   .greeting.is-shedding .greeting__digits { animation: none; }
   .share-dialog__option { transition: none; }
