@@ -49,6 +49,7 @@ button { font: inherit; }
 }
 
 .greeting.is-result .snow { z-index: 3; }
+.greeting.is-shedding .snow { z-index: 3; }
 
 .greeting__content {
   position: relative;
@@ -90,8 +91,29 @@ button { font: inherit; }
   text-wrap: balance;
 }
 
-.greeting__title span { display: block; }
+.greeting__title > span { display: block; position: relative; }
 .greeting__year { color: var(--pink); white-space: nowrap; }
+.greeting__digits { display: inline-block; }
+.greeting__line::after {
+  content: attr(data-snow);
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  clip-path: inset(0 0 70% 0);
+  opacity: 0;
+  text-shadow: 0 -2px 3px #b5c3e6, 0 2px 2px #cbd6ef;
+  pointer-events: none;
+  transition: opacity 1.8s ease-in;
+}
+.greeting.is-snowy .greeting__line::after { opacity: 1; }
+.greeting.is-shedding .greeting__line::after { opacity: 0; transition-duration: .28s; }
+.greeting.is-shedding .greeting__digits { animation: shake-snow .6s ease-in-out; }
+
+@keyframes shake-snow {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  20%, 60% { transform: translateX(-3px) rotate(-1deg); }
+  40%, 80% { transform: translateX(3px) rotate(1deg); }
+}
 
 .greeting__description {
   max-width: 690px;
@@ -331,6 +353,8 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .greeting__button { transition: none; }
   .greeting::before { transition: none; }
+  .greeting__line::after { transition: none; }
+  .greeting.is-shedding .greeting__digits { animation: none; }
   .share-dialog__option { transition: none; }
   .result, .result::after { animation: none; }
   .result::after { display: none; }

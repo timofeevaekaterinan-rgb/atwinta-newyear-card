@@ -6,6 +6,7 @@ const result = document.querySelector('#result');
 const resultImage = document.querySelector('#result-image');
 const resultName = document.querySelector('#result-name');
 const resultWish = document.querySelector('#result-wish');
+const titleLines = document.querySelectorAll('.greeting__line');
 const anotherButton = document.querySelector('#another-greeting');
 const homeButton = document.querySelector('#go-home');
 const shareButton = document.querySelector('#share-greeting');
@@ -56,6 +57,8 @@ function keepShortWords(text) {
 let currentHero = null;
 let flakes = [];
 let stars = [];
+let fallingSnow = [];
+let snowTimers = [];
 let frame = 0;
 let width = 0;
 let height = 0;
@@ -94,7 +97,50 @@ function resize() {
   context.setTransform(dpr, 0, 0, dpr, 0, 0);
   flakes = Array.from({ length: Math.min(80, Math.max(26, Math.round(width / 21))) }, () => makeFlake());
   stars = Array.from({ length: Math.min(44, Math.max(16, Math.round(width / 42))) }, () => makeStar());
+  fallingSnow = [];
   if (reducedMotion.matches) context.clearRect(0, 0, width, height);
+}
+
+function shedTitleSnow() {
+  const scene = greeting.getBoundingClientRect();
+  for (const [index, line] of [...titleLines].entries()) {
+    const rect = line.getBoundingClientRect();
+    const snowWidth = rect.width * (index === 0 ? .78 : .98);
+    const left = rect.left - scene.left + (rect.width - snowWidth) / 2;
+    for (let i = 0; i < 65; i++) {
+      fallingSnow.push({
+        x: left + Math.random() * snowWidth,
+        y: rect.top - scene.top + rect.height * (.13 + Math.random() * .15),
+        vx: (Math.random() - .5) * 55,
+        vy: 15 + Math.random() * 65,
+        size: 1.5 + Math.random() * 3.2,
+        alpha: .65 + Math.random() * .35
+      });
+    }
+  }
+}
+
+function stopTitleSnow() {
+  snowTimers.forEach(clearTimeout);
+  snowTimers = [];
+  fallingSnow = [];
+  greeting.classList.remove('is-snowy', 'is-shedding');
+}
+
+function startTitleSnow() {
+  stopTitleSnow();
+  if (greeting.classList.contains('is-result') || document.hidden) return;
+  if (reducedMotion.matches) {
+    greeting.classList.add('is-snowy');
+    return;
+  }
+  snowTimers.push(setTimeout(() => greeting.classList.add('is-snowy'), 120));
+  snowTimers.push(setTimeout(() => {
+    greeting.classList.add('is-shedding');
+    shedTitleSnow();
+  }, 3100));
+  snowTimers.push(setTimeout(() => greeting.classList.remove('is-snowy', 'is-shedding'), 5400));
+  snowTimers.push(setTimeout(startTitleSnow, 7100));
 }
 
 function drawStar(star) {
@@ -165,6 +211,19 @@ function draw(time) {
       context.stroke();
     }
   }
+  fallingSnow = fallingSnow.filter(particle => {
+    particle.vy += 290 * delta;
+    particle.x += particle.vx * delta;
+    particle.y += particle.vy * delta;
+    if (particle.y > height - 22) return false;
+    context.beginPath();
+    context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+    context.fillStyle = `rgba(255, 255, 255, ${particle.alpha})`;
+    context.shadowColor = '#a4b7df';
+    context.shadowBlur = 5;
+    context.fill();
+    return true;
+  });
   context.shadowBlur = 0;
   frame = requestAnimationFrame(draw);
 }
@@ -180,6 +239,7 @@ function updateMotion() {
 }
 
 function showHero(hero, updateUrl = true) {
+  stopTitleSnow();
   currentHero = hero;
   resultImage.src = `assets/${hero.id}.webp`;
   resultImage.alt = hero.name;
@@ -208,6 +268,7 @@ function showHome(updateUrl = true) {
   result.hidden = true;
   resize();
   updateMotion();
+  startTitleSnow();
   if (updateUrl) {
     const url = new URL(window.location.href);
     url.searchParams.delete('hero');
@@ -229,8 +290,14 @@ function restoreFromUrl() {
 }
 
 window.addEventListener('resize', resize);
-document.addEventListener('visibilitychange', updateMotion);
-reducedMotion.addEventListener('change', updateMotion);
+document.addEventListener('visibilitychange', () => {
+  updateMotion();
+  startTitleSnow();
+});
+reducedMotion.addEventListener('change', () => {
+  updateMotion();
+  startTitleSnow();
+});
 window.addEventListener('popstate', restoreFromUrl);
 
 button.addEventListener('click', () => showHero(pickHero()));
@@ -278,3 +345,4 @@ shareDialog.addEventListener('close', () => shareButton.focus({ preventScroll: t
 resize();
 updateMotion();
 restoreFromUrl();
+startTitleSnow();
