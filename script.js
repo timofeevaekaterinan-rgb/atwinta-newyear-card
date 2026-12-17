@@ -113,6 +113,9 @@ function buildSnowMounds() {
   layer.className = 'greeting__snow-layer';
   layer.setAttribute('aria-hidden', 'true');
   const fragment = document.createDocumentFragment();
+  const style = getComputedStyle(title);
+  const measure = document.createElement('canvas').getContext('2d');
+  measure.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
   let index = 0;
 
   for (const [lineIndex, line] of [...titleLines].entries()) {
@@ -125,13 +128,18 @@ function buildSnowMounds() {
         range.setEnd(node, i + 1);
         const rect = range.getBoundingClientRect();
         if (!rect.width) continue;
+        const ink = measure.measureText(node.textContent[i]);
+        const inkWidth = ink.actualBoundingBoxLeft + ink.actualBoundingBoxRight;
+        const inkLeft = rect.left - ink.actualBoundingBoxLeft;
+        const inkTop = rect.top + ink.fontBoundingBoxAscent - ink.actualBoundingBoxAscent;
 
         const mound = document.createElement('span');
         mound.className = 'greeting__mound';
-        const moundWidth = rect.width * (.43 + .2 * (Math.sin(index * 2.3) + 1) / 2);
+        if (node.parentElement.closest('.greeting__digits')) mound.classList.add('greeting__mound--digit');
+        const moundWidth = inkWidth * (.43 + .2 * (Math.sin(index * 2.3) + 1) / 2);
         const moundHeight = Math.min(15, Math.max(5, rect.height * (.1 + .045 * Math.sin(index * 1.7))));
-        mound.style.left = `${rect.left - titleRect.left + (rect.width - moundWidth) / 2}px`;
-        mound.style.top = `${rect.top - titleRect.top + rect.height * (.31 + .055 * Math.sin(index * 1.37)) - moundHeight * .4}px`;
+        mound.style.left = `${inkLeft - titleRect.left + (inkWidth - moundWidth) / 2}px`;
+        mound.style.top = `${inkTop - titleRect.top - moundHeight * .47}px`;
         mound.style.width = `${moundWidth}px`;
         mound.style.height = `${moundHeight}px`;
         mound.style.setProperty('--snow-tilt', `${Math.sin(index * 1.3) * 7}deg`);
@@ -147,14 +155,12 @@ function buildSnowMounds() {
 
 function pourSnowOnTitle() {
   const scene = greeting.getBoundingClientRect();
-  for (const [index, line] of [...titleLines].entries()) {
-    const rect = line.getBoundingClientRect();
-    const snowWidth = rect.width * (index === 0 ? .78 : .98);
-    const left = rect.left - scene.left + (rect.width - snowWidth) / 2;
-    for (let i = 0; i < 60; i++) {
-      const x = left + Math.random() * snowWidth;
+  for (const mound of title.querySelectorAll('.greeting__mound')) {
+    const rect = mound.getBoundingClientRect();
+    for (let i = 0; i < 8; i++) {
+      const x = rect.left - scene.left + Math.random() * rect.width;
       const y = -12 - Math.random() * 110;
-      const landingY = rect.top - scene.top + rect.height * .31 + Math.sin(x * .06) * 5;
+      const landingY = rect.top - scene.top + rect.height * .5;
       settlingSnow.push({
         x, y, landingY,
         speed: (landingY - y) / (1.15 + Math.random() * 1.4),
@@ -167,14 +173,12 @@ function pourSnowOnTitle() {
 
 function shedTitleSnow() {
   const scene = greeting.getBoundingClientRect();
-  for (const [index, line] of [...titleLines].entries()) {
-    const rect = line.getBoundingClientRect();
-    const snowWidth = rect.width * (index === 0 ? .78 : .98);
-    const left = rect.left - scene.left + (rect.width - snowWidth) / 2;
-    for (let i = 0; i < 65; i++) {
+  for (const mound of title.querySelectorAll('.greeting__mound')) {
+    const rect = mound.getBoundingClientRect();
+    for (let i = 0; i < 9; i++) {
       fallingSnow.push({
-        x: left + Math.random() * snowWidth,
-        y: rect.top - scene.top + rect.height * (.26 + Math.random() * .13),
+        x: rect.left - scene.left + Math.random() * rect.width,
+        y: rect.top - scene.top + Math.random() * rect.height,
         vx: (Math.random() - .5) * 55,
         vy: 15 + Math.random() * 65,
         size: 1.5 + Math.random() * 3.2,

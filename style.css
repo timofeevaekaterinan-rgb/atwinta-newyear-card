@@ -124,6 +124,7 @@ button { font: inherit; }
   animation-delay: var(--snow-delay);
 }
 .greeting.is-shedding .greeting__mound { animation: release-mound .38s ease-in both; }
+.greeting.is-shedding .greeting__mound--digit { translate: 0 0; animation: release-mound .38s ease-in both, shake-snow-cap .6s ease-in-out; }
 .greeting.is-shedding .greeting__digits { animation: shake-snow .6s ease-in-out; }
 
 @keyframes settle-mound {
@@ -139,6 +140,11 @@ button { font: inherit; }
   0%, 100% { transform: translateX(0) rotate(0); }
   20%, 60% { transform: translateX(-3px) rotate(-1deg); }
   40%, 80% { transform: translateX(3px) rotate(1deg); }
+}
+@keyframes shake-snow-cap {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  20%, 60% { translate: -3px 0; rotate: -1deg; }
+  40%, 80% { translate: 3px 0; rotate: 1deg; }
 }
 
 .greeting__description {
@@ -384,6 +390,7 @@ button { font: inherit; }
     transform: none;
   }
   .greeting.is-shedding .greeting__digits { animation: none; }
+  .greeting.is-shedding .greeting__mound--digit { animation: none; }
   .share-dialog__option { transition: none; }
   .result, .result::after { animation: none; }
   .result::after { display: none; }
